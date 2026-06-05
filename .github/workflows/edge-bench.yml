@@ -1,0 +1,38 @@
+name: edge-bench (ARM)
+
+# Runs the MonaVec edge benchmark on a real aarch64 runner.
+# Trigger manually from the Actions tab (workflow_dispatch).
+
+on:
+  workflow_dispatch:
+
+jobs:
+  arm-bench:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: CPU info (honest labelling)
+        run: |
+          uname -a
+          lscpu || cat /proc/cpuinfo | head -40
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install MonaVec (aarch64 wheel from PyPI)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r edge_bench/requirements.txt
+          python -c "import monavec, platform; print('monavec', monavec.__version__, 'on', platform.machine())"
+
+      - name: Run edge benchmark
+        working-directory: edge_bench
+        run: python bench_edge.py
+
+      - name: Upload results.json
+        uses: actions/upload-artifact@v4
+        with:
+          name: edge-results-arm
+          path: edge_bench/results.json

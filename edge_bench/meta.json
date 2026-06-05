@@ -1,0 +1,12 @@
+{
+  "dataset": "agnews-50k-1024-angular",
+  "n_vectors": 45000,
+  "dim": 1024,
+  "n_queries": 1000,
+  "k": 10,
+  "metric": "cosine",
+  "bit_width": 4,
+  "index_type": "brute_force",
+  "x86_recall": 0.9605,
+  "x86_build_seconds": 0.76
+}
