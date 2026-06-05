@@ -2,6 +2,9 @@ name: edge-bench (ARM)
 
 # Runs the MonaVec edge benchmark on a real aarch64 runner.
 # Trigger manually from the Actions tab (workflow_dispatch).
+#
+# If a wheel is present in edge_bench/wheels/, it is installed instead of the
+# PyPI release — used to validate a patched build on ARM before publishing.
 
 on:
   workflow_dispatch:
@@ -21,10 +24,16 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install MonaVec (aarch64 wheel from PyPI)
+      - name: Install MonaVec
         run: |
           python -m pip install --upgrade pip
-          pip install -r edge_bench/requirements.txt
+          if ls edge_bench/wheels/*.whl >/dev/null 2>&1; then
+            echo "Installing local (patched) wheel:"; ls edge_bench/wheels/*.whl
+            pip install edge_bench/wheels/*.whl numpy
+          else
+            echo "Installing from PyPI:"
+            pip install -r edge_bench/requirements.txt
+          fi
           python -c "import monavec, platform; print('monavec', monavec.__version__, 'on', platform.machine())"
 
       - name: Run edge benchmark
